@@ -1,148 +1,114 @@
-# Project Plan – TrinityCore Playerbots
+# Project Plan – LoA Pandaria Playerbots Gold Shop
 
-## 1. Vision
+## 1. Vision and scope
 
-Develop an independent, open-source Playerbot system for the current TrinityCore Retail codebase. The bots should eventually behave like useful, autonomous players: navigate the world, cooperate with other players, participate in group content, and interact with the in-game economy.
+Develop and maintain our own extension/fork based on **1LineAtaTime/LoA-Pandaria-Playerbots**, targeting **Mists of Pandaria 5.4.8 (client build 18414)**.
 
-This project uses an original implementation. Existing projects may be studied for ideas and lessons, but their code will not be copied or reused.
+We are no longer planning to create a new Playerbot framework for current TrinityCore Retail. The selected upstream already contains a substantial Playerbot implementation. Our goal is to understand that codebase, preserve its existing capabilities, and add our own improvements.
 
-## 2. Project principles
+The first feature is an **in-game shop where players buy configured shop items with ordinary character gold**. This is an in-game currency feature, not a real-money shop.
 
-- Keep modifications to the TrinityCore core as small as practical.
-- Prefer clearly separated modules with well-defined responsibilities.
-- Make the system maintainable, testable, and documented.
-- Make installation and configuration straightforward.
-- Validate technical assumptions against the checked-out TrinityCore source before committing to an architecture.
-- Develop and test locally; do not experiment on a production game server.
+## 2. Source repository and ownership
 
-## 3. Long-term capabilities
+- Upstream base: https://github.com/1LineAtaTime/LoA-Pandaria-Playerbots
+- Upstream default branch: `playerbot`
+- Target client: Mists of Pandaria 5.4.8, build 18414 (as stated in upstream README).
+- Our planning repository: https://github.com/xsenchor/TrinityCore-Playerbots
+- Upstream is owned by another user; our current access is read-only. Do not attempt to push to upstream. Development changes belong in our own fork/clone.
 
-The following are goals, not claims that these features already exist.
+Before code work, record the exact upstream commit used as the base and inspect its license, notices, submodules, and build instructions.
 
-### Bot lifecycle and control
-- Create, initialize, manage, and safely shut down bot characters.
-- Provide a central bot manager and a clear way to issue bot commands.
-- Handle player sessions, world updates, threading, and cleanup safely.
+## 3. First feature – in-game gold shop
 
-### World movement and cooperation
-- Navigate the world and handle movement obstacles.
-- Follow a player or group leader.
-- Join and cooperate in groups.
-- React to changing world and group situations.
+### Intended player experience
 
-### Gameplay
-- Participate in combat using class-appropriate behavior.
-- Support dungeons and other group activities.
-- Accept, progress, and complete quests.
-- Interact with relevant world objects and NPCs.
+1. Player opens the shop in-game through the access method supported by the existing codebase (NPC gossip, command, or another existing interface; decide after inspection).
+2. The shop presents a configured list of items and their prices in normal in-game gold.
+3. Player selects an item and quantity, subject to configured limits.
+4. Server validates the item, price, player eligibility, inventory capacity, and sufficient funds.
+5. The purchase is completed safely: gold is deducted and the item is delivered.
+6. The player receives clear success or failure feedback.
 
-### Economy (later development phase)
-- Gather resources and use professions.
-- Craft and trade items.
-- Interact with the auction house.
-- Buy useful materials and equipment and make sensible economic decisions.
+### Functional requirements
 
-## 4. Initial technical findings
+- Prices are denominated in normal in-game gold, represented using the core's correct money units and APIs.
+- The server, not the client, is authoritative for item IDs, prices, quantities, and eligibility.
+- Reject invalid, unavailable, disallowed, or over-limit purchases.
+- Check funds and inventory capacity before charging.
+- Prevent negative prices, integer overflow, duplicate delivery, and double charging.
+- A failed purchase must not consume gold or leave a partial purchase behind.
+- Use the existing project's item creation, inventory, and money APIs where appropriate.
+- Log purchases and failures sufficiently for administrators to investigate abuse and bugs.
+- Make the catalogue and prices configurable or data-driven where the existing architecture permits.
+- Do not introduce real-money payment, external payment providers, premium currency, or cash-shop dependencies in this milestone.
 
-The TrinityCore source has been inspected at a preliminary level. The following points need to guide further investigation:
+### Questions to answer before implementation
 
-- TrinityCore provides script hooks, including PlayerScript, and supports static and dynamic script modules.
-- PlayerScript does not appear to provide a general per-tick update loop for arbitrary autonomous player bots.
-- The existing PlayerAI / SimpleCharmedPlayerAI path is associated with charmed or controlled players; it is not, by itself, a general autonomous Playerbot system.
-- Normal Player construction and database loading rely on a valid WorldSession in several places. A sessionless bot cannot be assumed to work by simply constructing a Player directly.
-- The existence of APIs for movement, groups, quests, and auction houses does not yet prove that a complete bot workflow can use them safely.
-- Whether an independently built external module can integrate cleanly, and whether core changes are unavoidable, remain open questions.
+- What does the current “shop system” mean in this repository: a bot-facing vendor/errand feature, a player-facing item shop, a website store, or another subsystem?
+- Where is the current shop code located?
+- How are catalogue entries, prices, currencies, and purchase limits represented?
+- How does a player currently open and interact with the shop?
+- Is any part of the current system tied to real-money services or external APIs?
+- Which core APIs safely remove money and add items?
+- What transaction or rollback strategy is appropriate if item delivery fails after payment validation?
 
-These are preliminary source-inspection findings. They must be verified against the exact TrinityCore revision used for development.
+Do not assume the current system's purpose from its name. Inspect it first.
+
+## 4. Existing Playerbot capabilities to preserve
+
+The upstream README describes an existing MoP Playerbot system with world roaming, questing, gathering, travel, groups, dungeon finder, battlegrounds, arenas, class rotations, chat, town errands, diagnostics, and performance work.
+
+These are upstream-described capabilities, not independently verified by this project yet. Avoid unnecessary changes to them while implementing the shop.
 
 ## 5. Development roadmap
 
-### Phase 0 – Foundation and feasibility
-- [x] Create the independent Playerbots GitHub repository.
-- [x] Write the initial project README.
-- [x] Clone the TrinityCore source separately for local inspection.
-- [ ] Record the exact TrinityCore commit and determine the target client/build compatibility.
-- [ ] Map the player login, session, initialization, update, and logout lifecycle.
-- [ ] Determine a safe lifecycle and regular update mechanism for autonomous bots.
-- [ ] Verify the dynamic script module build, loading, and ABI requirements.
-- [ ] Decide whether the project can remain external or needs a small, isolated Core integration.
+### Phase 0 – Base and shop-system assessment
+- [x] Select LoA-Pandaria-Playerbots as the new technical base.
+- [x] Identify the target client as MoP 5.4.8 build 18414 from the upstream README.
+- [ ] Fork the upstream repository into our GitHub account or otherwise establish an owned writable working repository.
+- [ ] Clone the selected upstream branch locally and record the exact commit hash.
+- [ ] Review upstream license, copyright notices, and contribution requirements.
+- [ ] Locate all code, database tables, configuration, commands, and UI/NPC interactions related to the current shop.
+- [ ] Document the current shop flow from player interaction through purchase completion.
+- [ ] Identify the existing currency/payment model and determine exactly what needs to change.
 
-**Exit criterion:** a documented, source-backed technical approach for creating, updating, and removing bots safely.
+**Exit criterion:** a source-backed description of the current shop and a safe, minimal implementation design for gold purchases.
 
-### Phase 1 – Minimal technical prototype
-- [ ] Establish a reproducible local TrinityCore development/test environment.
-- [ ] Implement the smallest possible bot lifecycle prototype.
-- [ ] Demonstrate safe initialization, world presence, periodic updates, and cleanup.
-- [ ] Add basic logging and diagnostics.
-- [ ] Document any required TrinityCore changes.
+### Phase 1 – Gold shop prototype
+- [ ] Implement or adapt a small shop catalogue using server-controlled item IDs and gold prices.
+- [ ] Expose the shop through the chosen in-game interaction.
+- [ ] Validate funds, inventory space, item validity, and purchase limits.
+- [ ] Deduct gold and deliver items safely without double charging or partial purchases.
+- [ ] Add purchase logging and clear player feedback.
+- [ ] Test successful purchases and all important failure cases on a local test server.
 
-**Exit criterion:** one test bot can be brought into and removed from the world reliably without destabilizing the server.
+**Exit criterion:** players can buy configured items with ordinary in-game gold, and failed/invalid purchases cannot exploit or lose currency.
 
-### Phase 2 – Basic autonomous behavior
-- [ ] Add a bot controller and command interface.
-- [ ] Implement basic follow behavior.
-- [ ] Implement basic movement and navigation.
-- [ ] Add simple state handling and recovery from common failures.
+### Phase 2 – Shop administration and quality
+- [ ] Add documented configuration or database-driven catalogue management.
+- [ ] Add administrator controls for enabling/disabling entries and adjusting prices.
+- [ ] Add configurable quantity and per-player limits if needed.
+- [ ] Add tests and diagnostics for edge cases.
+- [ ] Document installation, configuration, and shop maintenance.
 
-### Phase 3 – Group and combat behavior
-- [ ] Add group participation and leader/follow coordination.
-- [ ] Implement basic combat behavior.
-- [ ] Expand behavior for different classes and roles.
-- [ ] Test cooperation in controlled group scenarios.
+### Phase 3 – Further improvements
+- [ ] Review user feedback and identify the next high-value changes.
+- [ ] Improve existing Playerbot or world features only after documenting the current behavior and risks.
+- [ ] Keep changes modular and avoid regressions in existing bot functionality.
 
-### Phase 4 – Quests and world interaction
-- [ ] Add quest selection and progression.
-- [ ] Interact with NPCs and relevant world objects.
-- [ ] Improve navigation and handling of world events.
+## 6. Working principles
 
-### Phase 5 – Economy
-- [ ] Add gathering and profession workflows.
-- [ ] Add crafting and inventory decisions.
-- [ ] Add trading and auction house interaction.
-- [ ] Add purchasing and equipment upgrade logic.
+- Inspect the selected upstream source before proposing implementation details.
+- Work in our own fork/clone, never directly against the upstream owner's repository.
+- Preserve original copyright and license notices.
+- Do not copy code from unrelated Playerbot projects.
+- Keep tasks small and test each change locally.
+- Never test against the production/online server.
+- Separate verified facts, assumptions, and open questions in every technical report.
+- Ask before destructive operations, broad refactors, commits, pushes, or production changes.
 
-### Phase 6 – Packaging and community readiness
-- [ ] Provide simple installation and configuration.
-- [ ] Add automated tests where practical.
-- [ ] Write setup, administration, and troubleshooting documentation.
-- [ ] Define and add an open-source license.
+## 7. Current status
 
-## 6. Architecture direction (provisional)
+**Status: project direction changed; shop investigation not yet started.**
 
-The intended design is modular. Candidate responsibilities include:
-
-- **Core integration:** the smallest necessary bridge to TrinityCore lifecycle and world systems.
-- **Bot manager:** owns bot registration, lifecycle, and coordination.
-- **Bot controller:** makes decisions for an individual bot.
-- **Movement module:** navigation, movement, and follow behavior.
-- **Combat module:** combat decisions and role behavior.
-- **Group/social module:** group coordination and player interaction.
-- **Quest/world module:** quests, NPCs, and world objects.
-- **Economy module:** professions, gathering, crafting, trading, and auction house behavior.
-- **Configuration and diagnostics:** settings, logging, and operational tools.
-
-This is a direction for investigation, not a finalized class layout or commitment to a particular plugin mechanism.
-
-## 7. Open technical questions
-
-1. What exact TrinityCore revision and client build will be supported first?
-2. What is the safest supported way to create and own bot Player objects?
-3. How can bots receive regular updates on the correct server thread?
-4. Which operations require a real WorldSession, and can a controlled bot session provide them safely?
-5. Can the system be built and loaded as an external dynamic module, or is a small Core-side bridge required?
-6. What is the smallest reliable prototype that proves the lifecycle design?
-
-## 8. Working method
-
-- Inspect first; make changes only after the relevant design is understood.
-- Keep tasks small and verify each step before moving on.
-- Use Codex in VS Code for local source inspection and implementation assistance.
-- Use this repository for shared plans, architecture notes, decisions, and progress.
-- Record important architectural decisions in DECISIONS.md before they become difficult to reverse.
-- Do not copy third-party Playerbot source code.
-
-## 9. Current status
-
-**Status: early planning and feasibility investigation.**
-
-The Playerbots repository currently contains the initial README and this project plan. The separate TrinityCore checkout is being inspected. No Playerbot implementation has been written yet.
+The upstream README has been reviewed. It identifies the codebase as MoP 5.4.8 build 18414 and describes a substantial Playerbot implementation. The exact upstream commit and the current shop implementation still need to be inspected. No shop code has been changed yet.
