@@ -1,4 +1,4 @@
-# Architecture – LoA Pandaria Playerbots Gold Shop
+# Architecture – Existing Player Shop Gold Conversion
 
 ## Status
 
@@ -13,13 +13,13 @@ This is a provisional design for extending the existing LoA Pandaria Playerbots 
 
 ## Primary design goal
 
-Add a player-facing in-game shop in which configured items can be purchased with ordinary in-game gold. There is no real-money checkout or external payment system in scope.
+Convert the existing player-facing shop button on the bottom action bar (beside pet management), which reportedly redirects to Blizzard's shop, into a server-controlled shop with owner-configured articles and gold prices. Do not assume a server-side shop UI exists; inspect client and server responsibilities first.
 
 ## Shop flow to investigate and implement
 
-1. **Entry point:** player opens the shop using the existing project's appropriate NPC, gossip, command, or other interaction.
-2. **Catalogue:** server loads the available item entries and their gold prices from the selected configuration/data source.
-3. **Selection:** player requests an item and quantity.
+1. **Entry point:** player clicks the existing action-bar shop button beside pet management; trace its client handler and server interaction.
+2. **Catalogue:** determine whether the server can provide configured articles/prices to an in-game UI, or whether the current button only launches an external URL.
+3. **Selection:** if supported, the player selects an article/quantity in the shop UI; exact UI mechanism remains undecided pending inspection.
 4. **Validation:** server validates the item template, price, quantity, eligibility, limits, and inventory capacity.
 5. **Payment and delivery:** use the core's supported money and inventory APIs to complete the transaction safely.
 6. **Feedback and audit:** report success/failure to the player and record the transaction for diagnostics.
@@ -66,7 +66,7 @@ Do not create a new schema until the existing system is understood. Document dat
 
 ## Decisions deferred
 
-- Exact shop entry point and UI.
+- Whether the existing button can open a server-driven UI or requires client-side modification.
 - Catalogue storage format.
 - Price and quantity limits.
 - Whether purchase history is stored in the database or only logs.
