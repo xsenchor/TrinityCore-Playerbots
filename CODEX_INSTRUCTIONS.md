@@ -1,4 +1,4 @@
-# Codex Instructions – LoA Pandaria Playerbots Gold Shop
+# Codex Instructions – Existing Player Shop
 
 ## Project context
 
@@ -13,14 +13,14 @@ https://github.com/xsenchor/TrinityCore-Playerbots
 
 The upstream repository belongs to another GitHub user. We currently have read-only access. Never attempt to push changes to the upstream repository. Work only in our own fork or local working clone.
 
-The project's first feature is a player-facing in-game shop where configured items are purchased with ordinary in-game character gold. Real-money payments and external checkout are out of scope.
+The requested feature is specifically the existing player-facing shop opened by the shop button on the bottom action bar beside pet management. The user reports that it currently redirects to the Blizzard shop. The goal is to inspect this exact client/server flow, then determine how the server owner can configure offered articles and prices and have players pay ordinary in-game gold. Do not confuse this with NPC vendors, bot errands, or Playerbot shop behavior.
 
 ## Non-negotiable rules
 
 1. Preserve upstream copyright notices, contributor attribution, and license requirements. The upstream README states GPL-2.0; inspect the actual license files before redistribution.
 2. Do not copy code from unrelated third-party Playerbot projects.
 3. Inspect the current shop implementation before proposing or changing it.
-4. Do not assume what “shop system” means. Determine whether it is player-facing, bot-facing, vendor-related, website-related, or another subsystem from the source.
+4. The user has identified the target as the player-facing action-bar shop button beside pet management. Trace that exact button and redirect; do not investigate NPC vendors or bot errands as substitutes.
 5. Do not modify the upstream owner's repository.
 6. Do not modify files, run destructive commands, commit, push, change databases, or alter server configuration unless the user explicitly authorizes that specific action.
 7. Do not run experiments against the user's production/online server. Use a separate local development/test server.
@@ -58,13 +58,13 @@ The project's first feature is a player-facing in-game shop where configured ite
 
 Perform a read-only investigation of the current shop system in the local LoA-Pandaria-Playerbots source:
 
-1. Locate shop-related code, commands, NPC/gossip interactions, configuration, SQL tables, and documentation.
-2. Determine who uses the shop: real players, bots, or both.
-3. Trace the existing purchase flow and identify the current payment/currency mechanism.
-4. Identify item catalogue and price sources.
+1. Trace the action-bar shop button beside pet management from client UI definitions/handlers through any server packet, opcode, session handler, or external URL redirect.
+2. Confirm the current behavior and identify precisely where the Blizzard shop URL or redirect is defined.
+3. Locate any existing server-side shop catalogue, article definitions, price data, configuration, database tables, and purchase handlers; distinguish these from NPC vendor and bot errands.
+4. Determine whether the current shop supports server-defined items/prices or whether it is only a client-side redirect.
 5. Find the supported APIs for checking/deducting player gold and adding items.
 6. Identify relevant inventory-full, invalid-item, insufficient-funds, quantity, and duplicate-request handling.
-7. Report whether the current system can be adapted to ordinary gold purchases or needs a new player-facing flow.
+7. Assess whether a server-configured catalogue and gold purchase flow can use the existing button, and whether client-side UI work is unavoidable.
 
 Do not change any files during this investigation.
 
