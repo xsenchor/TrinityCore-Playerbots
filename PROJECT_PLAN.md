@@ -1,4 +1,4 @@
-# Project Plan – LoA Pandaria Playerbots Gold Shop
+# Project Plan – Existing Player Shop Gold Conversion
 
 ## 1. Vision and scope
 
@@ -6,7 +6,7 @@ Develop and maintain our own extension/fork based on **1LineAtaTime/LoA-Pandaria
 
 We are no longer planning to create a new Playerbot framework for current TrinityCore Retail. The selected upstream already contains a substantial Playerbot implementation. Our goal is to understand that codebase, preserve its existing capabilities, and add our own improvements.
 
-The first feature is an **in-game shop where players buy configured shop items with ordinary character gold**. This is an in-game currency feature, not a real-money shop.
+The first feature is to convert the **existing player-facing action-bar shop** (the button beside pet management, reportedly redirecting to Blizzard's shop) into a server-controlled catalogue whose articles and prices are configurable by the server owner and whose purchases use ordinary character gold. This is not an NPC/vendor or Playerbot errand feature.
 
 ## 2. Source repository and ownership
 
@@ -23,7 +23,7 @@ Before code work, record the exact upstream commit used as the base and inspect 
 ### Intended player experience
 
 1. Player opens the shop in-game through the access method supported by the existing codebase (NPC gossip, command, or another existing interface; decide after inspection).
-2. The shop presents a configured list of items and their prices in normal in-game gold.
+2. The shop should present a server-owner-configured list of articles and their prices in normal in-game gold, if the existing client/server architecture supports it.
 3. Player selects an item and quantity, subject to configured limits.
 4. Server validates the item, price, player eligibility, inventory capacity, and sufficient funds.
 5. The purchase is completed safely: gold is deducted and the item is delivered.
@@ -44,11 +44,11 @@ Before code work, record the exact upstream commit used as the base and inspect 
 
 ### Questions to answer before implementation
 
-- What does the current “shop system” mean in this repository: a bot-facing vendor/errand feature, a player-facing item shop, a website store, or another subsystem?
+- Which client UI element and server/client handler implement the existing action-bar shop button and Blizzard redirect?
 - Where is the current shop code located?
 - How are catalogue entries, prices, currencies, and purchase limits represented?
-- How does a player currently open and interact with the shop?
-- Is any part of the current system tied to real-money services or external APIs?
+- Can the existing button display a server-provided catalogue, or does it only launch an external Blizzard URL?
+- Which client-side files or patches, if any, are required to replace the redirect with an in-game shop window?
 - Which core APIs safely remove money and add items?
 - What transaction or rollback strategy is appropriate if item delivery fails after payment validation?
 
