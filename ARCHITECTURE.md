@@ -1,81 +1,74 @@
-# Architecture – TrinityCore Playerbots
+# Architecture – LoA Pandaria Playerbots Gold Shop
 
 ## Status
 
-This document describes a provisional architecture for investigation. It is not a finalized implementation design. Technical choices must be checked against the exact TrinityCore revision we support.
+This is a provisional design for extending the existing LoA Pandaria Playerbots codebase. It is not a claim about the current implementation. Inspect the upstream source before choosing classes, hooks, database tables, or UI.
 
-## Design goals
+## Base platform
 
-- Keep TrinityCore core changes as small and isolated as practical.
-- Keep bot behavior independent from low-level lifecycle and server integration details.
-- Separate decision-making into understandable modules.
-- Make components testable and observable through logs and diagnostics.
-- Avoid assumptions about thread safety, sessions, or module loading until verified.
+- Upstream: https://github.com/1LineAtaTime/LoA-Pandaria-Playerbots
+- Branch: `playerbot`
+- Target: Mists of Pandaria 5.4.8, client build 18414 (upstream README).
+- Our changes must be made in our own fork/clone, not the read-only upstream repository.
 
-## Proposed logical components
+## Primary design goal
 
-### 1. Core integration layer
+Add a player-facing in-game shop in which configured items can be purchased with ordinary in-game gold. There is no real-money checkout or external payment system in scope.
 
-A narrow boundary between this project and TrinityCore. Its responsibilities may include lifecycle callbacks, safe access to world objects, scheduling bot updates on the correct server thread, and exposing only the APIs the bot system needs.
+## Shop flow to investigate and implement
 
-This layer may need a small Core-side bridge. Whether a fully external module is viable remains unproven.
+1. **Entry point:** player opens the shop using the existing project's appropriate NPC, gossip, command, or other interaction.
+2. **Catalogue:** server loads the available item entries and their gold prices from the selected configuration/data source.
+3. **Selection:** player requests an item and quantity.
+4. **Validation:** server validates the item template, price, quantity, eligibility, limits, and inventory capacity.
+5. **Payment and delivery:** use the core's supported money and inventory APIs to complete the transaction safely.
+6. **Feedback and audit:** report success/failure to the player and record the transaction for diagnostics.
 
-### 2. Bot manager
+## Suggested logical responsibilities
 
-Owns the collection of active bots and coordinates their creation, registration, updates, and shutdown. It should prevent duplicate registration and ensure cleanup occurs exactly once.
+These are conceptual boundaries. Reuse existing project patterns where suitable rather than introducing unnecessary new layers.
 
-### 3. Bot controller
+- **Shop entry point:** exposes the shop to players using the existing interaction system.
+- **Catalogue provider:** supplies valid item entries, prices, and optional limits.
+- **Purchase service:** validates and coordinates a purchase.
+- **Payment/inventory adapter:** uses supported core APIs for gold deduction and item delivery.
+- **Configuration/data layer:** allows administrators to maintain the catalogue.
+- **Logging/diagnostics:** records completed purchases and actionable failure reasons.
 
-Represents the decision-making coordinator for one bot. It reads the bot's current state and delegates behavior to the relevant modules.
+## Transaction safety requirements
 
-### 4. Behavior modules
+- The server is authoritative for all prices and item definitions. Never trust a client-supplied price.
+- Use the core's canonical money representation and APIs; confirm units and maximum values in this exact codebase.
+- Validate item existence and allowed status before charging.
+- Validate quantity bounds and check multiplication/overflow when computing total cost.
+- Check sufficient funds and inventory capacity.
+- Prevent duplicate purchase processing and double charging.
+- If item delivery fails, ensure the player is not charged. Investigate whether the core offers a transaction-safe sequence or whether explicit rollback is required.
+- Ensure all checks and mutations happen on the correct server thread and under the project's established concurrency rules.
+- Log buyer identity, item, quantity, price, result, and failure reason without exposing sensitive account data.
 
-- **Movement:** navigation, movement requests, following, and recovery.
-- **Combat:** target selection, abilities, positioning, and role behavior.
-- **Group/social:** group coordination, leader following, and player interaction.
-- **Quest/world:** quest progression, NPC interaction, and world objects.
-- **Economy:** gathering, professions, crafting, trading, auction house use, and equipment decisions.
+## Data/configuration questions
 
-The economy module is a later milestone and should not complicate the initial lifecycle prototype.
+Determine from source inspection whether the shop should use:
+- existing configuration files,
+- a dedicated database table,
+- existing vendor/item data,
+- or an existing shop catalogue mechanism.
 
-### 5. Configuration and diagnostics
+Do not create a new schema until the existing system is understood. Document database migration and rollback requirements if schema changes are necessary.
 
-Provides validated configuration, useful logging, status information, and troubleshooting support.
+## Compatibility and regression boundaries
 
-## Important boundaries
+- Preserve existing Playerbot features and avoid unrelated refactors.
+- Do not alter bot AI behavior to implement a player shop unless source inspection shows a real dependency.
+- Keep shop code modular and follow local naming, logging, configuration, and SQL conventions.
+- Test on a separate local MoP 5.4.8 server.
 
-- Bot logic should not directly own or manipulate TrinityCore internals unless an explicit integration interface permits it.
-- World-object access and mutation must follow TrinityCore's threading and lifetime rules.
-- A bot's lifecycle must account for session ownership, map/world registration, database state, and shutdown.
-- Modules should communicate through narrow interfaces rather than depending on each other's implementation details.
+## Decisions deferred
 
-## Lifecycle to investigate
-
-The exact sequence is not decided yet. We must map and validate:
-
-1. Request bot creation.
-2. Allocate and initialize the bot and any required session/context.
-3. Load or create character data.
-4. Register the bot with the world and relevant managers.
-5. Schedule regular decision/update work safely.
-6. Handle disconnect, removal, errors, and server shutdown.
-7. Release all resources and registrations.
-
-Do not implement this lifecycle from assumptions. First document the normal player lifecycle in TrinityCore and identify which steps can safely be reused.
-
-## Update model
-
-A regular update mechanism is required for autonomous behavior. PlayerScript hooks alone have not yet been shown to provide a general per-tick update loop for arbitrary bots.
-
-Investigate server-thread scheduling, update ordering, map ownership, and safe access to player state before selecting an approach.
-
-## Decisions intentionally deferred
-
-- External dynamic module versus a small Core-side bridge.
-- Bot session strategy.
-- Bot persistence and character identity model.
-- Update scheduling mechanism and frequency.
-- Public command/API surface.
-- Exact module interfaces and class layout.
-
-These decisions belong in DECISIONS.md only after evidence has been gathered.
+- Exact shop entry point and UI.
+- Catalogue storage format.
+- Price and quantity limits.
+- Whether purchase history is stored in the database or only logs.
+- Exact transaction/rollback implementation.
+- Whether existing shop code can be adapted or should be replaced.
