@@ -1,4 +1,4 @@
-# LoA Pandaria Playerbots – Gold Shop Extension
+# LoA Pandaria Playerbots – Existing Player Shop Extension
 
 An independent extension project based on **[1LineAtaTime/LoA-Pandaria-Playerbots](https://github.com/1LineAtaTime/LoA-Pandaria-Playerbots)**.
 
@@ -6,15 +6,15 @@ An independent extension project based on **[1LineAtaTime/LoA-Pandaria-Playerbot
 
 We are moving away from building a new Playerbot framework for current TrinityCore Retail. The new technical base is the LoA Pandaria Playerbots project, which targets **Mists of Pandaria 5.4.8 (client build 18414)**.
 
-The immediate goal is to understand and improve the existing project, starting with its shop system.
+The immediate goal is to inspect and modify the existing player-facing shop button on the bottom action bar beside pet management. The user reports that it currently redirects to the Blizzard shop. This is not an NPC vendor or Playerbot errand feature.
 
 ## First feature: an in-game shop paid with gold
 
-The first planned change is to make shop items purchasable directly in-game using the character's normal in-game gold.
+The intended change is to replace the Blizzard-shop redirect with a server-owner-configured catalogue of articles and prices, paid with ordinary in-game gold. First inspect the complete existing button/redirect flow before deciding how to implement it.
 
 The intended player experience:
 
-- Players open an in-game shop through an appropriate NPC, gossip menu, command, or existing project interface (to be determined after source inspection).
+- Players continue to use the existing shop button beside pet management; whether it can open a custom in-game catalogue depends on the client/server implementation and must be investigated.
 - The shop displays a curated catalogue of available items and their gold prices.
 - A player can purchase an item using their character's carried gold.
 - The system checks eligibility, stock/limits if configured, and sufficient funds before completing a purchase.
@@ -46,7 +46,7 @@ The upstream repository is owned by another GitHub user. We currently have read-
 
 ## First milestone
 
-Document how the current shop works, where its catalogue and prices are stored, how players access it, and how purchases are processed. Then design the smallest safe change that makes purchases use normal in-game gold.
+Document what happens when the action-bar shop button is clicked, where the Blizzard redirect is defined, whether any server-side catalogue/purchase system exists, and what client/server changes would be required for a configurable gold shop. Then design the smallest safe change that makes purchases use normal in-game gold.
 
 ## License and attribution
 
