@@ -1,13 +1,13 @@
-# Gold Shop – Initial Requirements
+# Existing Player Shop – Initial Requirements
 
 ## Purpose
 
-Add a player-facing in-game shop to the LoA Pandaria Playerbots codebase. Players purchase configured items with ordinary in-game character gold.
+Modify the existing player-facing shop opened from the shop button on the in-game bottom action bar (beside the pet-management button). The current button reportedly redirects players to the Blizzard shop. First inspect and verify this exact flow in the source and client integration. The goal is to let the server owner configure offered articles and prices, with purchases paid using ordinary in-game character gold.
 
 ## In scope
 
-- In-game access through an appropriate existing NPC, gossip menu, command, or interface.
-- Server-maintained catalogue of item IDs, prices, and optional purchase limits.
+- Preserve the existing action-bar shop button and its player-facing purpose if the current architecture allows it; verify whether its behavior is implemented in the client, server, or both.
+- A server-owner-maintained catalogue of offered articles and their gold prices; determine whether a configuration file is sufficient after inspecting existing mechanisms.
 - Gold balance validation and payment using the core's supported APIs.
 - Inventory-capacity and item-validity checks.
 - Reliable item delivery and clear success/failure messages.
@@ -17,7 +17,7 @@ Add a player-facing in-game shop to the LoA Pandaria Playerbots codebase. Player
 
 - Real-money payments or external checkout.
 - Premium/shop-specific currency.
-- Website store integration.
+- Replacing the action-bar button with an NPC, gossip menu, or unrelated access path unless inspection proves that necessary.
 - Player-to-player trading or auction house replacement.
 - Complex discounts, bundles, loyalty points, or subscriptions.
 
@@ -33,8 +33,8 @@ Add a player-facing in-game shop to the LoA Pandaria Playerbots codebase. Player
 
 ## Open design questions
 
-- What is the existing shop system and who uses it?
-- Which existing in-game interaction should open the shop?
+- What exact client/server code handles the action-bar shop button and its Blizzard-shop redirect?
+- Can the existing button open a server-controlled shop, or is a client-side change required?
 - Where should the catalogue live: existing configuration, existing database data, or a new table?
 - Does the core provide a transaction-safe way to combine gold deduction and item delivery?
 - Should purchases be limited by quantity, character, account, or time period?
