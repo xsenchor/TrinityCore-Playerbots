@@ -1,4 +1,4 @@
-# Decision Log – LoA Pandaria Playerbots Gold Shop
+# Decision Log – Existing Player Shop Gold Conversion
 
 Record decisions that affect the project's scope, architecture, or long-term direction.
 
@@ -33,14 +33,14 @@ For each decision use:
 - **Consequences:** The previously cloned current TrinityCore Retail source is no longer the implementation base for this project. Use the selected upstream source and its matching build instructions.
 - **Revisit when:** We deliberately select another upstream or expansion.
 
-## D-003 – First feature is a gold-funded in-game shop
+## D-003 – Convert the existing action-bar player shop
 
 - **Status:** accepted
 - **Date:** 2026-12-29
-- **Context:** The first requested modification is to change the shop so players can purchase shop items with in-game gold.
-- **Decision:** The first feature will be a player-facing in-game shop paid with ordinary character gold. Real-money payments and external checkout are out of scope.
-- **Reasoning:** This is the user's explicit first development priority.
-- **Consequences:** The first implementation milestone focuses on catalogue, interaction, server-side validation, safe gold deduction, item delivery, and transaction logging.
+- **Context:** The user clarified that the target is the existing shop button on the bottom action bar beside pet management, which currently redirects to the Blizzard shop—not NPC vendors or bot errands.
+- **Decision:** First inspect the existing action-bar shop button and its client/server redirect flow. The intended direction is a server-owner-configured article catalogue with prices paid in ordinary character gold, but the implementation/UI approach remains undecided until inspection.
+- **Reasoning:** This matches the user's clarified description and avoids modifying the wrong shop subsystem.
+- **Consequences:** Read-only investigation must include client UI/handler code and server packet/session handling, not just NPC or Playerbot shop code.
 - **Revisit when:** The user changes the shop requirements.
 
 ## D-004 – Inspect the existing shop before changing it
